@@ -1,18 +1,22 @@
 [package]
 name = "murmur3"
-version = "0.5.2"
+version = "0.6.0"
 authors = [ "Stu Small <stuart.alan.small@gmail.com>" ]
 description = "A rust implementation of Murmur3 hash"
 repository = "https://github.com/stusmall/murmur3"
 keywords = ["hash","murmur3","murmur"]
 license = "MIT/Apache-2.0"
-edition = "2018"
+edition = "2024"
+
+[features]
+default = ["std"]
+std = []
 
 [dependencies]
 
 [dev-dependencies]
 murmur3-sys = { path = "./murmur3-sys"}
-quickcheck = "0.9"
+quickcheck = "1.1"
 
 [profile.bench]
 lto = true

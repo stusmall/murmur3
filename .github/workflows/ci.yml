@@ -1,0 +1,19 @@
+on: [ pull_request ]
+name: ci
+jobs:
+  lint:
+    name: Format, build, and lint the library
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Nix
+        uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
+      - name: Format Rust
+        run: nix-shell --command "cargo fmt --check"
+      - name: Lint Rust
+        run: nix-shell --command "cargo clippy"
+      - name: Build no_std
+        run: nix-shell --command "cargo build --target thumbv7m-none-eabi --no-default-features"
+      - name: Test
+        run: nix-shell --command "cargo test"
