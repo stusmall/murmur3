@@ -1,9 +1,10 @@
 [package]
 name = "murmur3-sys"
 version = "0.1.0"
-authors = ["Stu Small <stuart.small@threat-x.com>"]
+authors = ["Stu Small <stuart.alan.small@gmail.com>"]
+edition = "2024"
 
 [dependencies]
 
 [build-dependencies]
-bindgen = "0.53"
+bindgen = "0.73"
