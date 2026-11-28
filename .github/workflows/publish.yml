@@ -1,0 +1,46 @@
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+name: publish
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    name: Publish to crates.io
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Nix
+        uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
+
+      - name: Extract tag version
+        id: tag_version
+        run: echo "version=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
+
+      - name: Extract crate version
+        id: crate_version
+        run: |
+          version=$(nix-shell --command 'cargo metadata --format-version 1 --no-deps' 2>/dev/null \
+            | jq -r '.packages[] | select(.name == "murmur3") | .version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Verify versions match
+        run: |
+          tag="${{ steps.tag_version.outputs.version }}"
+          crate="${{ steps.crate_version.outputs.version }}"
+          echo "Tag version: $tag"
+          echo "Crate version: $crate"
+          if [ "$tag" != "$crate" ]; then
+            echo "::error::Tag version ($tag) does not match crate version ($crate)"
+            exit 1
+          fi
+
+      - name: Publish to crates.io
+        run: nix-shell --command "cargo publish --dry-run"
