@@ -41,6 +41,9 @@ jobs:
             echo "::error::Tag version ($tag) does not match crate version ($crate)"
             exit 1
           fi
-
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # 1.0.6
+        id: auth
       - name: Publish to crates.io
-        run: nix-shell --command "cargo publish --dry-run"
+        run: nix-shell --command "cargo publish"
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
